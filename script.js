@@ -25,7 +25,7 @@
   let finished = false;
 
   function resizeCanvas() {
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.round(width * pixelRatio);
@@ -34,7 +34,7 @@
     canvas.style.height = `${height}px`;
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     stars.length = 0;
-    const starCount = Math.round((width * height) / 6500);
+    const starCount = Math.round((width * height) / 10000);
     for (let i = 0; i < starCount; i++) {
       stars.push({
         x: Math.random() * width,
@@ -61,11 +61,11 @@
       color: hue,
       pattern: Math.floor(Math.random() * 4)
     });
-    launchTimeout = window.setTimeout(launchFirework, 300 + Math.random() * 650);
+    launchTimeout = window.setTimeout(launchFirework, 400 + Math.random() * 550);
   }
 
   function explode(rocket) {
-    const count = rocket.pattern === 2 ? 120 : 75 + Math.floor(Math.random() * 40);
+    const count = rocket.pattern === 2 ? 88 : 58 + Math.floor(Math.random() * 25);
     const baseAngle = Math.random() * Math.PI * 2;
     flashes.push({ x: rocket.x, y: rocket.y, color: rocket.color, life: 1 });
     for (let i = 0; i < count; i++) {
@@ -109,9 +109,10 @@
 
   function render(time) {
     if (finished) return;
-    context.globalCompositeOperation = "source-over";
-    context.fillStyle = "rgba(8, 12, 27, 0.22)";
+    context.globalCompositeOperation = "destination-out";
+    context.fillStyle = "rgba(0, 0, 0, 0.18)";
     context.fillRect(0, 0, width, height);
+    context.globalCompositeOperation = "source-over";
     drawStars(time);
     context.globalCompositeOperation = "lighter";
 
@@ -157,7 +158,7 @@
       }
     }
 
-    for (let i = particles.length - 1; i >= 0; i--) {
+    for (let i = 0; i < particles.length;) {
       const particle = particles[i];
       particle.vx *= particle.drag;
       particle.vy = particle.vy * particle.drag + particle.gravity;
@@ -165,19 +166,18 @@
       particle.y += particle.vy;
       particle.life -= particle.decay;
       if (particle.life <= 0) {
-        particles.splice(i, 1);
+        particles[i] = particles[particles.length - 1];
+        particles.pop();
         continue;
       }
       const twinkle = particle.glitter && Math.random() > 0.68 ? 0.25 : 1;
       context.globalAlpha = Math.max(0, particle.life) * twinkle;
       context.fillStyle = particle.color;
-      context.shadowBlur = 8;
-      context.shadowColor = particle.color;
       context.beginPath();
       context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
       context.fill();
+      i++;
     }
-    context.shadowBlur = 0;
     context.globalAlpha = 1;
     animationFrame = window.requestAnimationFrame(render);
   }
@@ -202,7 +202,7 @@
   function startCelebration() {
     resizeCanvas();
     startedAt = performance.now();
-    // Schedule completion before starting animation work so the display lasts 15 seconds from its start.
+    // Schedule completion before starting animation work so the display lasts 30 seconds from its start.
     completionTimeout = window.setTimeout(finishFireworks, DISPLAY_DURATION);
     launchFirework();
     animationFrame = window.requestAnimationFrame(render);
